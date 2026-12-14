@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>청약 캘린더 & 자격 체크</title>
+<style>
+:root{--bg:#f7f5f0;--sf:#fff;--soft:#f2efe9;--ink:#1c2421;--mu:#66706b;--ln:#e6e1d6;--ac:#1f4e3d;--acs:#e6f0ec;--am:#9a4e0b;--ams:#fef3e6;--ro:#a62626;--ros:#fdecec;--go:#9a6b00;--gos:#fdf6df;--gol:#e6cf8b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.top{background:rgba(247,245,240,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:10}
+.top div.in{max-width:1080px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:19px;letter-spacing:-.02em}.top p{margin:2px 0 0;font-size:12px;color:var(--mu)}
+.pill{background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:600;color:var(--ac)}
+.layout{max-width:1080px;margin:24px auto;padding:0 20px 48px;display:grid;grid-template-columns:330px 1fr;gap:22px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:22px;box-shadow:0 6px 24px rgba(28,36,33,.04)}
+.pt{margin:0 0 14px;font-size:16px;font-weight:700}
+.field{margin-bottom:14px}.field label{display:block;font-size:12.5px;font-weight:600;color:var(--mu);margin-bottom:6px}
+select,input[type=number]{width:100%;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;font-size:14px;color:var(--ink);background:var(--soft)}
+select:focus,input:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.tg{display:flex;align-items:center;gap:9px;font-size:13px;margin:14px 0 16px;cursor:pointer}.tg input{accent-color:var(--ac);width:16px;height:16px}
+.btn{width:100%;border:0;border-radius:12px;padding:12px;background:var(--ac);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.sw{display:inline-flex;background:var(--soft);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.vb{border:0;background:0;color:var(--mu);padding:7px 14px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer}
+.vb.on{background:var(--sf);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.06)}.vb.fav.on{color:var(--go);background:var(--gos)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+.chip{border:1px solid var(--ln);background:var(--sf);color:var(--mu);padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer}
+.chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lc{border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:12px;background:var(--sf);cursor:pointer}
+.lc:hover{border-color:#b7c6bf}.lc.bm{border-color:var(--gol);background:#fffdf7}.lc.sel{border-color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}.tr{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:8px;background:var(--ams);color:var(--am)}.tag.open{background:var(--acs);color:var(--ac)}
+.tag.fav{background:var(--gos);color:var(--go);border:1px solid var(--gol)}.tag.sm{background:var(--soft);color:var(--mu)}
+.star{border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--mu);cursor:pointer}
+.star.on{border-color:var(--gol);background:var(--gos);color:var(--go)}
+.nm{margin:2px 0 4px;font-size:16px;font-weight:700}.mt{font-size:13px;color:var(--mu)}
+.ft{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fb{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+.ELIGIBLE{background:var(--acs);color:var(--ac)}.CHECK_REQUIRED{background:var(--ams);color:var(--am)}.INELIGIBLE{background:var(--ros);color:var(--ro)}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.cn{display:flex;gap:6px}
+.cb{border:1px solid var(--ln);background:var(--soft);border-radius:9px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.dw{font-size:12px;font-weight:700;color:var(--mu)}
+.cd{min-height:58px;border:1px solid var(--ln);border-radius:12px;padding:6px 4px;background:var(--sf);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:13px}
+.cd.empty{background:0;border-color:transparent;cursor:default}.cd.act{border-color:var(--ac);background:var(--acs);font-weight:700}.cd.today{box-shadow:inset 0 -3px var(--ac)}
+.dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.dot{width:6px;height:6px;border-radius:50%;background:var(--ac)}.dot.am{background:var(--am)}.ds{font-size:10px;line-height:1;color:var(--go)}
+.ce{margin-top:16px;border-top:1px solid var(--ln);padding-top:14px}
+.cl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}.cl li{background:var(--soft);border-radius:12px;padding:10px 13px;font-size:13px}
+.cta{display:inline-block;margin:16px 8px 0 0;padding:11px 16px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-size:13px;font-weight:600}.cta.alt{background:var(--sf);color:var(--ink);border:1px solid var(--ln)}
+.dis{margin-top:14px;padding:11px 13px;border-radius:12px;background:var(--soft);font-size:12px;color:var(--mu)}
+.empty-box{padding:24px 16px;text-align:center;border:1px dashed var(--ln);border-radius:14px;color:var(--mu);font-size:13px}
+h3{font-size:14px;margin:16px 0 0}
+
+.layout{max-width:1240px;grid-template-columns:290px minmax(0,1fr) 380px;gap:20px}
+.side,.detail{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.lnk{font-size:13px;font-weight:600;color:var(--ac);text-decoration:none;border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:8px 14px}
+details.cond{padding:16px 18px}details.cond summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+details.cond summary::-webkit-details-marker{display:none}.sl{font-weight:700;font-size:15px}.sl::after{content:" ▾";color:var(--mu)}
+details[open] .sl::after{content:" ▴"}.ps{font-size:12.5px;color:var(--ac);font-weight:600}
+.cf{margin-top:14px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:12px;color:var(--mu);margin:4px 0 0}
+.vb,.chip{padding:9px 14px}.chips[hidden]{display:none}
+.gh{font-size:13px;color:var(--mu);margin:18px 0 8px;font-weight:700}.gh span{color:var(--ac)}
+.row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.tag{font-size:13px;padding:4px 11px}
+.star{width:40px;height:40px;padding:0;font-size:19px;border-radius:50%;line-height:1}
+.lc.end{opacity:.6}.lc.sel{background:#f3f9f6;box-shadow:0 0 0 2px var(--ac)}
+.lc:focus-visible{outline:2px solid var(--ac)}
+.nb{background:var(--gos);border:1px solid var(--gol);color:var(--go);border-radius:12px;padding:10px 13px;font-size:12.5px;margin-bottom:12px}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--mu);margin:0 0 12px;flex-wrap:wrap}.lg span{display:inline-flex;align-items:center;gap:5px}.dot{display:inline-block}
+.cd.has{background:#f6faf8;border-color:#c9d9d1}.cd.sun>span:first-child{color:var(--ro)}.dw.sun{color:var(--ro)}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.close{display:none;border:1px solid var(--ln);background:var(--sf);border-radius:50%;width:36px;height:36px;font-size:15px;cursor:pointer;flex:none}
+.ck{display:flex;gap:10px;align-items:flex-start}.ck.ok{background:var(--acs)}.ck.warn{background:var(--ams)}.ck.no{background:var(--ros)}
+.ci{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+.ok .ci{background:var(--ac)}.warn .ci{background:var(--am)}.no .ci{background:var(--ro)}
+.tl{list-style:none;margin:12px 0 0 6px;padding:0 0 0 18px;border-left:2px solid var(--ln)}
+.tl li{position:relative;padding:6px 0 10px 8px;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.tl li::before{content:"";position:absolute;left:-30px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--sf);border:2px solid var(--ln)}
+.tl li.past{color:var(--mu)}.tl li.past::before{background:var(--ac);border-color:var(--ac)}
+.tl li.next{font-weight:700}.tl li.next::before{border-color:var(--ac);box-shadow:0 0 0 4px var(--acs)}
+.bd{display:none;position:fixed;inset:0;background:rgba(28,36,33,.4);z-index:20}
+@media(max-width:959px){.layout{grid-template-columns:1fr;gap:14px;margin-top:14px}.side{position:static;max-height:none}
+.detail{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:86vh;z-index:30;border-radius:20px 20px 0 0;transform:translateY(105%);transition:transform .22s;box-shadow:0 -10px 40px rgba(0,0,0,.18)}
+.detail.open{transform:none}.bd.show{display:block}.close{display:inline-block}.cd{min-height:50px}}
+@media(prefers-reduced-motion:reduce){.detail{transition:none}}
+.top div.in{max-width:1240px}.tl li::before{left:-27px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<div><h1>청약 캘린더 & 자격 체크</h1><p id="src">공고 불러오는 중…</p></div>
+<a class="lnk" href="https://www.applyhome.co.kr" target="_blank" rel="noopener">청약홈 바로가기</a></div></header>
+<div class="layout">
+<aside class="side"><details class="panel cond" id="cond"><summary><span class="sl">내 조건</span><span class="ps" id="ps"></span></summary>
+<div class="cf">
+<div class="field"><label for="sido">거주 지역 (시·도)</label><select id="sido"><option>서울</option><option>경기</option><option>인천</option><option>부산</option><option>기타</option></select></div>
+<div class="field"><label for="house">주택 소유 상태</label><select id="house"><option value="HOMELESS">무주택</option><option value="ONE_HOUSE">1주택</option><option value="MULTI_HOUSE">다주택</option></select></div>
+<div class="g2"><div class="field"><label for="months">통장 가입(개월)</label><input id="months" type="number" min="0" max="360" inputmode="numeric"></div>
+<div class="field"><label for="deposit">예치금(만원)</label><input id="deposit" type="number" min="0" step="10" inputmode="numeric"></div></div>
+<label class="tg"><input id="head" type="checkbox"><span>세대주입니다</span></label>
+<p class="hint">입력하면 바로 반영되고, 이 기기에만 저장돼요.</p></div></details></aside>
+<main class="panel">
+<div class="sw"><button class="vb on" data-view="LIST" id="tLIST">목록</button><button class="vb" data-view="CALENDAR" id="tCALENDAR">캘린더</button><button class="vb fav" data-view="FAVORITES" id="tFAVORITES"></button></div>
+<div class="chips" id="regionBar"><button class="chip active" data-region="ALL">전체</button><button class="chip" data-region="서울">서울</button><button class="chip" data-region="경기">경기</button><button class="chip" data-region="인천">인천</button></div>
+<div id="vc"></div></main>
+<aside class="panel detail" id="dp"></aside>
+</div>
+<div class="bd" id="bd" data-close="1"></div>
+<script>
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const TODAY=ymd(new Date()),diff=s=>Math.round((new Date(s+"T00:00:00")-new Date(TODAY+"T00:00:00"))/864e5);
+const off=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const LBL={a:["모집공고",0],s:["특별공급 접수",1],r:["1순위 접수",1],q:["2순위 접수",1],w:["당첨자 발표",0],c:["계약",0]};
+const FL={ELIGIBLE:"✓ 충족 가능성 높음",CHECK_REQUIRED:"! 확인 필요",INELIGIBLE:"✕ 요건 미충족 가능성"};
+const HL={HOMELESS:"무주택",ONE_HOUSE:"1주택",MULTI_HOUSE:"다주택"};
+const sido=a=>(["서울","경기","인천","부산"].find(x=>(a||"").startsWith(x)))||"기타";
+const SAMPLE=[{id:"s1",n:"평택 고덕 센트럴 포레스트 (샘플)",r:"경기도 평택시",t:"민영",d:{a:off(-4),r:off(2),w:off(9)},sample:1},{id:"s2",n:"성동 왕십리 파크뷰 (샘플)",r:"서울특별시 성동구",t:"민영",d:{a:off(-10),r:off(0),w:off(8)},sample:1},{id:"s3",n:"인천 송도 오션시티 (샘플)",r:"인천광역시 연수구",t:"공공",d:{a:off(-3),q:off(5),w:off(10)},sample:1}];
+let P=LS.get("cy2-profile",{sido:"경기",house:"HOMELESS",months:24,deposit:400,head:true}),BM=LS.get("cy2-bm",[]);
+let LIST=[],view="LIST",region="ALL",sel=null,calD=null,calY=new Date().getFullYear(),calM=new Date().getMonth();
+function norm(x){const ev=Object.keys(LBL).filter(k=>x.d&&x.d[k]).map(k=>({date:x.d[k],label:LBL[k][0],isOpen:!!LBL[k][1]})).sort((a,b)=>a.date.localeCompare(b.date));
+const nx=ev.find(e=>e.date>=TODAY),open=ev.some(e=>e.isOpen&&e.date===TODAY),sd=sido(x.r);
+return{id:String(x.id),name:x.n,region:sd,addr:x.r,type:"APT · "+(x.t==="공공"?"공공":"민영"),events:ev,url:x.url,nx,isOpen:open,sample:x.sample,
+dday:open?"접수 진행 중":nx?nx.label+" "+(diff(nx.date)?"D-"+diff(nx.date):"D-day"):"일정 종료",
+minMonths:x.minMonths??(["서울","경기","인천"].includes(sd)?12:6),minDeposit:x.minDeposit??({서울:300,부산:300,인천:250}[sd]??200)}}
+function fit(l){const c=[];
+c.push(P.house==="HOMELESS"?["ok","무주택 세대구성원"]:["warn",HL[P.house]+" · 무주택 요건이 있는 공급유형은 제한될 수 있어요"]);
+c.push(P.months>=l.minMonths?["ok","통장 가입 "+P.months+"개월 (참고 기준 "+l.minMonths+"개월 이상)"]:["no","통장 가입 "+P.months+"개월 · 참고 기준 "+l.minMonths+"개월 미달"]);
+c.push(P.deposit>=l.minDeposit?["ok","예치금 "+P.deposit+"만원 (참고 기준 "+l.minDeposit+"만원 이상)"]:["no","예치금 "+P.deposit+"만원 · 참고 기준 "+l.minDeposit+"만원 미달"]);
+c.push(P.sido===l.region?["ok","해당 지역 거주"]:["warn","타 지역 거주 · 해당지역 우선공급 대상이 아닐 수 있어요"]);
+c.push(P.head?["ok","세대주"]:["warn","세대주 아님 · 세대주 요건이 있는 공급유형은 확인이 필요해요"]);
+return{b:c.some(x=>x[0]==="no")?"INELIGIBLE":c.some(x=>x[0]==="warn")?"CHECK_REQUIRED":"ELIGIBLE",c}}
+const vis=()=>LIST.filter(l=>region==="ALL"||l.region===region);
+const WD=[..."일월화수목금토"],fd=s=>{const d=new Date(s+"T00:00:00");return(d.getMonth()+1)+"/"+d.getDate()+"("+WD[d.getDay()]+")"};
+const st=l=>l.isOpen?0:l.nx?1:2,bdg=l=>l.isOpen?"접수 중":l.nx?(diff(l.nx.date)?"D-"+diff(l.nx.date):"D-day"):"종료";
+const srt=a=>[...a].sort((x,y)=>st(x)-st(y)||(x.nx?x.nx.date:"9").localeCompare(y.nx?y.nx.date:"9"));
+const wide=()=>matchMedia("(min-width:960px)").matches;
+let SAMPLEMODE=false;
+function card(l){const f=fit(l),s=BM.includes(l.id);
+return`<div class="lc${s?" bm":""}${sel===l.id?" sel":""}${st(l)===2?" end":""}" data-id="${esc(l.id)}" tabindex="0" role="button"><div class="row1"><span class="tag${l.isOpen?" open":""}">${bdg(l)}</span><button class="star${s?" on":""}" data-star="${esc(l.id)}" aria-label="${s?"관심 해제":"관심 등록"}" aria-pressed="${s}">${s?"★":"☆"}</button></div><div class="nm">${esc(l.name)}</div><div class="mt">${esc(l.type)} · ${esc(l.addr||l.region)}</div><div class="ft"><span class="mt">${l.nx?"<b>"+esc(l.nx.label)+"</b> "+fd(l.nx.date):"모든 일정이 끝났어요"}</span><span class="fb ${f.b}">${FL[f.b]}</span></div></div>`}
+function listHTML(a,fav){if(!a.length)return'<div class="empty-box">'+(fav?"☆를 눌러 관심 단지를 모아 보세요.":"표시할 공고가 없어요.")+"</div>";
+if(fav)return srt(a).map(card).join("");a=srt(a);
+return[[0,"지금 접수 중"],[1,"예정"],[2,"종료"]].map(([k,t])=>{const b=a.filter(l=>st(l)===k);return b.length?`<h3 class="gh">${t} <span>${b.length}</span></h3>`+b.map(card).join(""):""}).join("")}
+function cal(){const first=new Date(calY,calM,1),n=new Date(calY,calM+1,0).getDate(),evs={};
+vis().forEach(l=>l.events.forEach(e=>(evs[e.date]=evs[e.date]||[]).push({l,e})));
+let h=`<div class="ch"><b>${calY}년 ${calM+1}월</b><div class="cn"><button class="cb" data-nav="-1">이전</button><button class="cb" data-nav="0">오늘</button><button class="cb" data-nav="1">다음</button></div></div><div class="lg"><span><i class="dot am"></i>접수일</span><span><i class="dot"></i>공고·발표·계약</span><span><i class="ds">★</i>관심 단지</span></div><div class="cg">`+WD.map((d,i)=>`<div class="dw${i?"":" sun"}">${d}</div>`).join("");
+for(let i=0;i<first.getDay();i++)h+='<div class="cd empty"></div>';
+for(let d=1;d<=n;d++){const k=calY+"-"+pad(calM+1)+"-"+pad(d),e=evs[k]||[],sun=(first.getDay()+d-1)%7===0;
+h+=`<div class="cd${e.length?" has":""}${sun?" sun":""}${calD===k?" act":""}${k===TODAY?" today":""}" data-date="${k}"><span>${d}</span><span class="dots">${e.slice(0,4).map(x=>BM.includes(x.l.id)?'<span class="ds">★</span>':`<span class="dot${x.e.isOpen?" am":""}"></span>`).join("")}</span></div>`}
+h+="</div>";
+if(calD){const e=[...new Map((evs[calD]||[]).map(x=>[x.l.id,x.l])).values()];h+=`<div class="ce"><b>${fd(calD)} 일정 ${e.length}건</b><div style="margin-top:10px">`+(e.length?e.map(card).join(""):'<div class="empty-box">이 날은 일정이 없어요.</div>')+"</div></div>"}
+return h}
+function detail(){const l=LIST.find(x=>x.id===sel),e=$("dp");
+e.classList.toggle("open",!!l);$("bd").classList.toggle("show",!!l);
+if(!l){e.innerHTML='<div class="empty-box">단지를 선택하면 자격 점검 결과와 일정이 여기에 표시돼요.</div>';return}
+const f=fit(l),ic={ok:"✓",warn:"!",no:"✕"},u=/^https:\/\//.test(l.url||"");let nx=false;
+e.innerHTML=`<div class="dh"><div><h2 class="pt" style="margin-bottom:4px">${esc(l.name)}</h2><div class="mt">${esc(l.type)} · ${esc(l.addr||l.region)}</div></div><button class="close" data-close="1" aria-label="닫기">✕</button></div><span class="fb ${f.b}" style="display:inline-block;margin-top:10px">${FL[f.b]}</span><div><a class="cta" href="https://www.applyhome.co.kr" target="_blank" rel="noopener">청약홈에서 신청하기</a>${u?`<a class="cta alt" href="${esc(l.url)}" target="_blank" rel="noopener">공고문 보기</a>`:""}</div><h3>내 조건 점검</h3><ul class="cl">${f.c.map(x=>`<li class="ck ${x[0]}"><span class="ci">${ic[x[0]]}</span><span>${esc(x[1])}</span></li>`).join("")}</ul><h3>일정</h3><ol class="tl">${l.events.map(x=>{const n=diff(x.date),c=n<0?"past":(!nx&&(nx=true))?"next":"";return`<li class="${c}"><span>${fd(x.date)} · ${esc(x.label)}</span><span class="mt">${n<0?"완료":n?"D-"+n:"오늘"}</span></li>`}).join("")}</ol><div class="dis">통장 기준(가입기간·예치금)은 지역별 일반 기준을 단순화한 참고값이에요. 규제지역 여부, 소득·자산, 가점, 공급유형별 조건은 반드시 모집공고문에서 확인하세요. 실제 신청은 청약홈에서만 가능합니다.</div>`;e.scrollTop=0}
+function render(){["LIST","CALENDAR","FAVORITES"].forEach(v=>$("t"+v).classList.toggle("on",view===v));
+$("tFAVORITES").textContent="★ 관심 ("+BM.length+")";$("regionBar").hidden=view==="FAVORITES";
+let h=SAMPLEMODE?'<div class="nb">샘플 데이터를 보여주고 있어요. 공고 수집이 끝나면 실제 공고로 바뀌어요.</div>':"";
+h+=view==="CALENDAR"?cal():listHTML(view==="FAVORITES"?LIST.filter(l=>BM.includes(l.id)):vis(),view==="FAVORITES");
+$("vc").innerHTML=h;detail();
+$("ps").textContent=[P.sido,HL[P.house],"통장 "+P.months+"개월",P.deposit+"만원",P.head?"세대주":"비세대주"].join(" · ")}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-star],[data-nav],[data-date],[data-region],[data-view],[data-id],[data-close]");if(!t)return;const d=t.dataset;
+if(d.close)sel=null;
+else if(d.star){BM=BM.includes(d.star)?BM.filter(x=>x!==d.star):[...BM,d.star];LS.set("cy2-bm",BM)}
+else if(d.nav!==undefined){const n=+d.nav,b=n?new Date(calY,calM+n,1):new Date();calY=b.getFullYear();calM=b.getMonth()}
+else if(d.date)calD=calD===d.date?null:d.date;
+else if(d.region){region=d.region;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c===t))}
+else if(d.view)view=d.view;
+else if(d.id)sel=d.id;
+render()});
+document.addEventListener("keydown",e=>{const id=e.target.dataset&&e.target.dataset.id;
+if(id&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel=id;render();const n=document.querySelector('.lc[data-id="'+CSS.escape(id)+'"]');n&&n.focus()}
+else if(e.key==="Escape"&&sel&&!wide()){sel=null;render()}});
+const rd=()=>{P={sido:$("sido").value,house:$("house").value,months:Math.max(0,+$("months").value||0),deposit:Math.max(0,+$("deposit").value||0),head:$("head").checked};LS.set("cy2-profile",P);render()};
+["sido","house","months","deposit","head"].forEach(i=>{$(i).addEventListener("input",rd);$(i).addEventListener("change",rd)});
+$("sido").value=P.sido;$("house").value=P.house;$("months").value=P.months;$("deposit").value=P.deposit;$("head").checked=P.head;$("cond").open=wide();
+fetch("data/announcements.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+if(j.items&&j.items.length){LIST=j.items.map(norm);$("src").textContent="청약홈 공고 · "+j.updated+" 기준"}else throw 0})
+.catch(()=>{LIST=SAMPLE.map(norm);SAMPLEMODE=true;$("src").textContent="샘플 데이터 표시 중"}).then(()=>{if(wide()&&!sel&&LIST.length)sel=srt(LIST)[0].id;render()});
+render();
+</script>
+</body>
+</html>
